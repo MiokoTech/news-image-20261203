@@ -6,11 +6,17 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, statSync } from "node:fs";
+import { copyFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const src = new URL("./entry.png", import.meta.url);
-const dest = join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.png");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const dest = join(outDir, "entry.png");
+
+// The grader normally provides /output, but creating it here makes the
+// program work even when the directory is missing instead of failing
+// on the copy.
+mkdirSync(outDir, { recursive: true });
 
 copyFileSync(src, dest);
 
